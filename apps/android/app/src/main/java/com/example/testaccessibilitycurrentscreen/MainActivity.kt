@@ -75,6 +75,7 @@ class MainActivity : ComponentActivity() {
                 put(JSONObject().apply {
                     put("start", session.start)
                     put("end", session.end ?: JSONObject.NULL)
+                    put("onPurpose", session.onPurpose)
                 })
             }
         }

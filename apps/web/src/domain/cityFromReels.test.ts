@@ -34,6 +34,25 @@ describe("reelsSummary", () => {
   });
 });
 
+describe("reelsSummary on purpose", () => {
+  const now = at(2026, 12, 11, 1);
+  const visit = { start: now - 40 * MIN, end: now };
+
+  it("is time spent that gives no points, even at night or when very short", () => {
+    const s = reelsSummary("u", { ...visit, onPurpose: true }, now)!;
+    expect(s).toMatchObject({ on_purpose_sec: 2400, aimless_sec: 0, night_aimless_sec: 0, drifted: false, intent: "message" });
+    expect(view(replay("u", [s], now)).points).toBe(0);
+    expect(reelsSummary("u", { start: now - 5000, end: now, onPurpose: true }, now)).toMatchObject({ on_purpose_sec: 5 });
+  });
+
+  it("leaves aimless visits as they were, also next to on-purpose ones", () => {
+    const aimless = reelsSummary("u", visit, now)!;
+    expect(reelsSummary("u", { ...visit, onPurpose: false }, now)).toEqual(aimless);
+    const free = reelsSummary("u", { start: now - 90 * MIN, end: now - 50 * MIN, onPurpose: true }, now)!;
+    expect(view(replay("u", [free, aimless], now)).points).toBe(view(replay("u", [aimless], now)).points);
+  });
+});
+
 describe("replay", () => {
   const noon = at(2026, 12, 10, 12);
   const reels = (start: number, minutes: number) =>

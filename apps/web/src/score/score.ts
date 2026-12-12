@@ -19,5 +19,6 @@ export function totalReelsSeconds(sessions: ReelsSession[], nowMs: number): numb
 }
 
 export function computeScore(sessions: ReelsSession[], nowMs: number): number {
-  return Math.max(0, INITIAL_SCORE - totalReelsSeconds(sessions, nowMs) / SECONDS_PER_POINT);
+  const aimless = sessions.filter((session) => !session.onPurpose);
+  return Math.max(0, INITIAL_SCORE - totalReelsSeconds(aimless, nowMs) / SECONDS_PER_POINT);
 }
