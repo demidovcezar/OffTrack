@@ -5,9 +5,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-data class ReelsSession(val start: Long, val end: Long?)
+data class ReelsSession(val start: Long, val end: Long?, val onPurpose: Boolean = false)
 
-/** Persists Reels visits as {start, end} epoch-millisecond pairs. `end == null` means ongoing. */
+/** Persists Reels visits as {start, end, onPurpose}, times in epoch ms. `end == null` means ongoing. */
 object ReelsEventStore {
 
     private const val FILE_NAME = "reels_events.json"
@@ -22,7 +22,8 @@ object ReelsEventStore {
                 when (val item = array.opt(index)) {
                     is JSONObject -> ReelsSession(
                         start = item.getLong("start"),
-                        end = if (item.isNull("end")) null else item.getLong("end")
+                        end = if (item.isNull("end")) null else item.getLong("end"),
+                        onPurpose = item.optBoolean("onPurpose")
                     )
                     // Legacy format: a bare timestamp means a zero-length visit.
                     is Number -> ReelsSession(item.toLong(), item.toLong())
@@ -39,9 +40,9 @@ object ReelsEventStore {
 
     /** Closes any stale open session, then records a new one starting now. */
     @Synchronized
-    fun start(context: Context, start: Long) {
+    fun start(context: Context, start: Long, onPurpose: Boolean = false) {
         val closed = sessions(context).map { if (it.end == null) it.copy(end = start) else it }
-        write(context, closed + ReelsSession(start, null))
+        write(context, closed + ReelsSession(start, null, onPurpose))
     }
 
     @Synchronized
@@ -57,6 +58,7 @@ object ReelsEventStore {
             array.put(JSONObject().apply {
                 put("start", session.start)
                 put("end", session.end ?: JSONObject.NULL)
+                put("onPurpose", session.onPurpose)
             })
         }
         File(context.filesDir, FILE_NAME).writeText(array.toString())

@@ -13,6 +13,8 @@ declare global {
 export type ReelsSession = {
     start: number;
     end: number | null;
+    /** A reel opened on purpose: time spent, but no points. Missing in old payloads = false. */
+    onPurpose?: boolean;
 };
 
 /** Owns all Kotlin <-> React communication for Reels sessions. */

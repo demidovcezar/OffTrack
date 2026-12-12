@@ -44,18 +44,22 @@ const base = (userId: string, id: string, at: number): SessionSummary => ({
 });
 
 /**
- * One Reels visit as a session. Until the phone tells entry source and intent, all Reels time counts as
- * aimless (the same simplification as the score). Too short a visit is null.
+ * One Reels visit as a session. A visit the phone marks on purpose is time spent without points; all other
+ * time is aimless (the same simplification as the score), and too short an aimless visit is null.
  */
 export function reelsSummary(userId: string, session: ReelsSession, nowMs: number): SessionSummary | null {
   const end = session.end ?? nowMs;
   const seconds = Math.min((end - session.start) / 1000, MAX_SESSION_SEC);
-  if (!Number.isFinite(seconds) || seconds < MIN_SESSION_SEC) return null;
+  if (!Number.isFinite(seconds) || seconds < (session.onPurpose ? 0 : MIN_SESSION_SEC)) return null;
   const stop = session.start + seconds * 1000;
-  return {
+  const visit = {
     ...base(userId, `reels-${session.start}`, session.start),
     updated_at: stop,
     ended: session.end !== null,
+  };
+  if (session.onPurpose) return { ...visit, intent: "message", on_purpose_sec: seconds };
+  return {
+    ...visit,
     aimless_sec: seconds,
     night_aimless_sec: nightSeconds(session.start, stop),
     drifted: true,

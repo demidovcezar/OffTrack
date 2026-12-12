@@ -33,6 +33,12 @@ describe("computeScore", () => {
     expect(computeScore([closed(10_000)], NOW)).toBe(0);
   });
 
+  it("only counts aimless time; a missing flag means aimless", () => {
+    const onPurpose = { ...closed(900), onPurpose: true };
+    expect(computeScore([onPurpose], NOW)).toBe(100);
+    expect(computeScore([onPurpose, closed(90), { ...closed(90), onPurpose: false }], NOW)).toBe(98);
+  });
+
   it("ignores reversed and non-finite sessions", () => {
     const bad = [
       { start: NOW, end: NOW - 60_000 },
