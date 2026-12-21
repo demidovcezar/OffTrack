@@ -66,7 +66,6 @@ The card offers **Done, I'm leaving** (takes you home and counts as a good decis
   </tr>
 </table>
 
-> The app interface is in Romanian.
 
 ## Architecture
 
